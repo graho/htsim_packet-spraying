@@ -51,15 +51,15 @@ Pipe::receivePacket(Packet& pkt)
         //printf("Failing at name %s\n", full_name.c_str());
 
         // Return if using a timeout, otherwise transform it in a trim and mark it as failed
-        if (_use_timeouts) {
+//      if (_use_timeouts) {
             pkt.free();
             return;
-        } else {
-            if (!pkt.header_only()) {
-                pkt.strip_payload(64);
-            }
-            pkt.is_failed = true;
-        }
+//        } else {
+//            if (!pkt.header_only()) {
+//                pkt.strip_payload(64);
+//            }
+//            pkt.is_failed = true;
+//        }
     }
 
     if (_count == 0){

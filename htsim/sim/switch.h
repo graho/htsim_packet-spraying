@@ -62,6 +62,8 @@ class Switch : public EventSource, public Drawable, public PacketSink {
 
     virtual const string& nodename() {return _name;}
 
+    RouteTable* get_fib() const { return _fib; }
+
     vector<string> _up_ports_used;
 
 protected:

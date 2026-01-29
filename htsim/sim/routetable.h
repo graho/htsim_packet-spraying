@@ -20,6 +20,7 @@ public:
     uint32_t getCost(){return _cost;}
     packet_direction getDirection(){return _direction;}
     bool is_up();
+    bool cp_reachable(uint32_t dst, int depth);
     
 protected:
     Route* _out;

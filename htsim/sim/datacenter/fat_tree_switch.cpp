@@ -5,6 +5,7 @@
 #include "callback_pipe.h"
 #include "queue_lossless.h"
 #include "queue_lossless_output.h"
+#include "../failuregenerator.h"
 
 unordered_map<BaseQueue*,uint32_t> FatTreeSwitch::_port_flow_counts;
 bool FatTreeSwitch::_log_link_utilization = false;
@@ -441,16 +442,25 @@ Route* FatTreeSwitch::getNextHop(Packet& pkt, BaseQueue* ingress_port){
                 break;
             }
 
-        // make sure we choose a port that is actually up, or rather where the connected pipe hasn't failed
+        // make sure we choose a port that is actually up, or rather that the connected pipe hasn't failed
         uint32_t n = available_hops->size();
         uint32_t start = ecmp_choice;
 
+        const bool cp_converged = FAILURE_GENERATOR->control_plane_converged();
+        const int lookahead_depth = _ft->get_tiers() - 1; // only checking within switch tiers; e.g. leaf-spine == 1, so a ToR will check whether the proposed spine still is connected to the correct ToR
+
         for (uint32_t off = 0; off < n; off++) {
             uint32_t idx = (start + off) % n;
-            if ((*available_hops)[idx]->is_up()) {
-                ecmp_choice = idx;
-                break;
+            FibEntry* fe = (*available_hops)[idx];
+
+            if (!fe->is_up()) continue;
+
+            if (cp_converged) { // if the control plane has propagated routes, check actual/recursive reachability
+                if (!fe->cp_reachable(pkt.dst(), lookahead_depth)) continue;
             }
+
+            ecmp_choice = idx;
+            break;
         }
         
         FibEntry* e = (*available_hops)[ecmp_choice];

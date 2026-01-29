@@ -5,7 +5,9 @@
 #include "queue.h"
 #include "pipe.h"
 #include "failuregenerator.h"
+#include "switch.h"
 
+// -- FibEntry
 bool FibEntry::is_up() {
     Route* r = this->getEgressPort();
     if (!r || r->size() < 2) return false; // can't inspect safely
@@ -19,6 +21,32 @@ bool FibEntry::is_up() {
     // link is down until recovery time
     return GLOBAL_TIME > it->second.second;
 }
+
+bool FibEntry::cp_reachable(uint32_t dst, int depth) {
+    if (depth <= 0) return true;
+
+    Route* r = getEgressPort();
+    if (!r || r->size() < 3) return true;   // no next hop object -> don't filter
+
+    // local hop must be up as a prerequisite
+    if (!const_cast<FibEntry*>(this)->is_up()) return false;
+
+    Switch* next = dynamic_cast<Switch*>(r->at(2));
+    if (!next) return true;                 // next hop isn't a switch -> don't filter
+
+    auto* nh = next->get_fib()->getRoutes((int)dst);
+    if (!nh || nh->empty()) return false;
+
+    // next hop is "reachable" if it has ANY continuation that's up (recursively)
+    for (auto* fe : *nh) {
+        if (!fe) continue;
+        if (fe->is_up() && fe->cp_reachable(dst, depth - 1)) return true;
+    }
+    return false;
+}
+
+//-- RouteTable
+
 void RouteTable::addRoute(int destination, Route* port, int cost, packet_direction direction){  
     if (_fib.find(destination) == _fib.end())
         _fib[destination] = new vector<FibEntry*>(); 

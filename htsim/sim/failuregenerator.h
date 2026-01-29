@@ -171,6 +171,21 @@ class failuregenerator {
     uint32_t cable_periodic_loss_pkt_amount = 0;
     uint32_t cable_periodic_loss_drop_period = 0;
 
+    // Control Plane Convergence Delays after Cable Failures
+    
+    simtime_picosec control_plane_convergence_delay = 0; // picoseconds: how long the "control plane" takes to converge after a change (i.e. routing propagation through protocols)
+    simtime_picosec last_topology_change_time = 0;  // last time we changed failure state (fail or recover)
+    
+    // call whenever a link/switch failure state changes
+    inline void note_topology_change() {
+        last_topology_change_time = GLOBAL_TIME;
+    }
+   
+    // checked in routing decisions
+    inline bool control_plane_converged() const {
+        return GLOBAL_TIME >= last_topology_change_time + control_plane_convergence_delay;
+    }
+
     // NIC
     bool nic_fail = false;
 

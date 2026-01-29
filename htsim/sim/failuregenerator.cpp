@@ -734,7 +734,8 @@ bool failuregenerator::fail_new_cable(Pipe *p) {
     std::cout << "Failed a new Cable name: " << cable_name << " id:" << cable_id << " at " << std::to_string(failureTime) << " for "
               << std::to_string((recoveryTime - failureTime) / 1e+12) << " seconds" << std::endl;
     
-    
+    note_topology_change();
+
     return true;
 }
 
@@ -826,6 +827,7 @@ bool failuregenerator::cableFail(Pipe *p, Packet &pkt) {
             neededCables.clear();
             pause_fail_cable = false;
             failingCables.erase(cable_id);
+            note_topology_change();
             return false;
         } else {
             // std::cout << "Packet dropped at CableFail" << std::endl;
@@ -1362,6 +1364,8 @@ void failuregenerator::parseinputfile() {
                 cable_degradation_next_fail = cable_degradation_start;
             } else if (key == "Cable-Degradation-Period:") {
                 cable_degradation_period = std::stoll(value);
+            } else if (key == "Control-Plane-Convergence-Delay:") {
+                control_plane_convergence_delay = std::stoll(value);
             } else if (key == "NIC-Fail:") {
                 nic_fail = (value == "ON");
             } else if (key == "NIC-Fail-Start-After:") {
