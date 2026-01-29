@@ -952,6 +952,7 @@ void FatTreeTopology::init_network(){
                 pipes_nup_nlp[agg][tor][b] = new Pipe(hop_latency, *_eventlist);
                 pipes_nup_nlp[agg][tor][b]->setName("Pipe-US" + ntoa(agg) + "->LS" + ntoa(tor) + "(" + ntoa(b) + ")");
                 pipes_nup_nlp[agg][tor][b]->full_name = ("Pipe-US" + ntoa(agg) + "->LS" + ntoa(tor) + "(" + ntoa(b) + ")");
+                cout << pipes_nup_nlp[agg][tor][b]->getID() << ": " << pipes_nup_nlp[agg][tor][b]->full_name << endl;
                 //if (logfile) logfile->writeName(*(pipes_nup_nlp[agg][tor]));
             
                 // Uplink
@@ -973,6 +974,7 @@ void FatTreeTopology::init_network(){
                 else queues_nlp_nup[tor][agg][b] = alloc_queue(queueLogger, _queue_up[TOR_TIER], UPLINK, TOR_TIER, true);
 
                 queues_nlp_nup[tor][agg][b]->setName("LS" + ntoa(tor) + "->US" + ntoa(agg) + "(" + ntoa(b) + ")");
+                //cout << queues_nup_nlp[agg][tor][b]->str() << ": " << pipes_nup_nlp[agg][tor][b]->full_name << endl;
                 //cout << queues_nlp_nup[tor][agg][b]->str() << endl;
                 //if (logfile) logfile->writeName(*(queues_nlp_nup[tor][agg]));
 
@@ -993,6 +995,7 @@ void FatTreeTopology::init_network(){
                 pipes_nlp_nup[tor][agg][b] = new Pipe(hop_latency, *_eventlist);
                 pipes_nlp_nup[tor][agg][b]->setName("Pipe-LS" + ntoa(tor) + "->US" + ntoa(agg) + "(" + ntoa(b) + ")");
                 pipes_nlp_nup[tor][agg][b]->full_name = ("Pipe-LS" + ntoa(tor) + "->US" + ntoa(agg) + "(" + ntoa(b) + ")");
+                cout << pipes_nlp_nup[tor][agg][b]->getID() << ": " << pipes_nlp_nup[tor][agg][b]->full_name << endl;
                 //if (logfile) logfile->writeName(*(pipes_nlp_nup[tor][agg]));
         
                 if (ff){

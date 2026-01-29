@@ -19,6 +19,7 @@ public:
     Route* getEgressPort(){return _out;}
     uint32_t getCost(){return _cost;}
     packet_direction getDirection(){return _direction;}
+    bool is_up();
     
 protected:
     Route* _out;

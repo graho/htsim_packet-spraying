@@ -440,6 +440,18 @@ Route* FatTreeSwitch::getNextHop(Packet& pkt, BaseQueue* ingress_port){
                 
                 break;
             }
+
+        // make sure we choose a port that is actually up, or rather where the connected pipe hasn't failed
+        uint32_t n = available_hops->size();
+        uint32_t start = ecmp_choice;
+
+        for (uint32_t off = 0; off < n; off++) {
+            uint32_t idx = (start + off) % n;
+            if ((*available_hops)[idx]->is_up()) {
+                ecmp_choice = idx;
+                break;
+            }
+        }
         
         FibEntry* e = (*available_hops)[ecmp_choice];
         pkt.set_direction(e->getDirection());

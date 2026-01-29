@@ -672,30 +672,30 @@ int main(int argc, char **argv) {
 
     cout << "Logging to " << filename.str() << endl;
     //Logfile 
-    //Logfile logfile(filename.str(), eventlist);
+    Logfile logfile(filename.str(), eventlist);
 
     cout << "Linkspeed set to " << linkspeed/1000000000 << "Gbps" << endl;
-    //logfile.setStartTime(timeFromSec(0));
+    logfile.setStartTime(timeFromSec(0));
 
     UecSinkLoggerSampling* sink_logger = NULL;
     if (log_sink) {
-        //sink_logger = new UecSinkLoggerSampling(logtime, eventlist);
-        //logfile.addLogger(*sink_logger);
+        sink_logger = new UecSinkLoggerSampling(logtime, eventlist);
+        logfile.addLogger(*sink_logger);
     }
     NicLoggerSampling* nic_logger = NULL;
     if (log_nic) {
         nic_logger = new NicLoggerSampling(logtime, eventlist);
-        //logfile.addLogger(*nic_logger);
+        logfile.addLogger(*nic_logger);
     }
     TrafficLoggerSimple* traffic_logger = NULL;
     if (log_traffic) {
         traffic_logger = new TrafficLoggerSimple();
-        //logfile.addLogger(*traffic_logger);
+        logfile.addLogger(*traffic_logger);
     }
     FlowEventLoggerSimple* event_logger = NULL;
     if (log_flow_events) {
         event_logger = new FlowEventLoggerSimple();
-        //logfile.addLogger(*event_logger);
+        logfile.addLogger(*event_logger);
     }
 
     //UecSrc::setMinRTO(50000); //increase RTO to avoid spurious retransmits
@@ -711,10 +711,10 @@ int main(int argc, char **argv) {
    
     QueueLoggerFactory *qlf = 0;
     if (log_tor_downqueue || log_tor_upqueue) {
-        //qlf = new QueueLoggerFactory(&logfile, QueueLoggerFactory::LOGGER_SAMPLING, eventlist);
+        qlf = new QueueLoggerFactory(&logfile, QueueLoggerFactory::LOGGER_SAMPLING, eventlist);
         qlf->set_sample_period(timeFromUs(10.0));
     } else if (log_queue_usage) {
-        //qlf = new QueueLoggerFactory(&logfile, QueueLoggerFactory::LOGGER_EMPTY, eventlist);
+        qlf = new QueueLoggerFactory(&logfile, QueueLoggerFactory::LOGGER_EMPTY, eventlist);
         qlf->set_sample_period(timeFromUs(10.0));
     }
 

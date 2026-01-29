@@ -82,7 +82,7 @@ Logfile::writeRecord(uint32_t type, uint32_t id, uint32_t ev,
 
 void
 Logfile::transposeLog() {
-    return;
+    //return;
     double* timeRec = new double[_numRecords];
     uint32_t* typeRec = new uint32_t[_numRecords];
     uint32_t* idRec = new uint32_t[_numRecords];

@@ -1003,7 +1003,7 @@ void FatTreeTopology::init_network(){
                 pipes_nlp_nup[tor][agg][b]->setName("Pipe-LS" + ntoa(tor) + "->US" + ntoa(agg) + "(" + ntoa(b) + ")");
                 pipes_nlp_nup[tor][agg][b]->full_name = ("Pipe-LS" + ntoa(tor) + "->US" + ntoa(agg) + "(" + ntoa(b) + ")");
                 //if (logfile) logfile->writeName(*(pipes_nlp_nup[tor][agg]));
-                printf("Creating New Pipe %d %d %d: %s\n", tor, agg, b, pipes_nlp_nup[tor][agg][b]->full_name.c_str());
+                printf("Creating New Pipe %d %d %d: %s\n \t It has id %d (nup_nlp) and id %d (nlp_nup) \n", tor, agg, b, pipes_nlp_nup[tor][agg][b]->full_name.c_str(), pipes_nup_nlp[agg][tor][b]->getID(), pipes_nlp_nup[tor][agg][b]->getID());
 
                 if (ff){
                     ff->add_queue(queues_nlp_nup[tor][agg][b]);

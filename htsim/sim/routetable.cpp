@@ -4,7 +4,21 @@
 #include "network.h"
 #include "queue.h"
 #include "pipe.h"
+#include "failuregenerator.h"
 
+bool FibEntry::is_up() {
+    Route* r = this->getEgressPort();
+    if (!r || r->size() < 2) return false; // can't inspect safely
+
+    Pipe* p = dynamic_cast<Pipe*>(r->at(1));
+    if (!p) return false;
+
+    auto it = FAILURE_GENERATOR->failingCables.find(p->getID());
+    if (it == FAILURE_GENERATOR->failingCables.end()) return true;
+
+    // link is down until recovery time
+    return GLOBAL_TIME > it->second.second;
+}
 void RouteTable::addRoute(int destination, Route* port, int cost, packet_direction direction){  
     if (_fib.find(destination) == _fib.end())
         _fib[destination] = new vector<FibEntry*>(); 

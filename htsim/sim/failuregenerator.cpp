@@ -666,9 +666,9 @@ bool failuregenerator::fail_new_cable(Pipe *p) {
     int numberOfFailingCables = failingCables.size();
     int numberOfAllCables = all_cables.size();
     numberOfAllCables = numberOfAllCables / 2;
-    if (cable_fail_max_percent == 1 && numberOfFailingCables == 1) {
-        numberOfFailingCables = numberOfAllCables + 1;
-    }
+    //if (cable_fail_max_percent == 1 && numberOfFailingCables == 1) {
+    //    numberOfFailingCables = numberOfAllCables + 1;
+    //}
     float percent = (float)numberOfFailingCables / numberOfAllCables;
     
     printf("Number of failing cables: %d vs  all %d (%f vs %f)\n", numberOfFailingCables, numberOfAllCables, percent, cable_fail_max_percent);
@@ -699,7 +699,7 @@ bool failuregenerator::fail_new_cable(Pipe *p) {
     } else {
         float percent = (float)numberOfFailingCables / numberOfAllCables;
         if (percent > cable_fail_max_percent) {
-            std::cout << "Did not fail Cable, because of max-percent Cable-name: " << p->nodename() << std::endl;
+            std::cout << "Did not fail Cable, because of max-percent Cable-name: " << p->full_name <<", id:" << p->getID() << std::endl;
             pause_fail_cable = true;
             return false;
         }
