@@ -1,0 +1,18 @@
+Nodes 16
+Tiers 2
+Podsize 16
+
+Tier 0
+Downlink_speed_Gbps 800
+Radix_Down 8
+Radix_Up 2
+Downlink_Latency_ns 500
+Switch_Latency_ns 300
+Oversubscribed 4
+
+Tier 1
+Downlink_speed_Gbps 800
+Radix_Down 2
+Downlink_Latency_ns 500
+Switch_Latency_ns 300
+
