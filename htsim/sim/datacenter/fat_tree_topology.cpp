@@ -990,6 +990,13 @@ void FatTreeTopology::init_network(){
                 queues_nlp_nup[tor][agg][b]->setRemoteEndpoint(switches_up[agg]);
                 queues_nup_nlp[agg][tor][b]->setRemoteEndpoint(switches_lp[tor]);
 
+                FatTreeSwitch* ft_switch = dynamic_cast<FatTreeSwitch*>(switches_lp[tor]);
+                CompositeQueue* comp_Q = dynamic_cast<CompositeQueue*>(queues_nlp_nup[tor][agg][b]); 
+                if(ft_switch && comp_Q){
+                    ft_switch->add_tor_uplink_queue(comp_Q);
+                };
+
+
                 /*if (_qt==LOSSLESS){
                   ((LosslessQueue*)queues_nlp_nup[tor][agg])->setRemoteEndpoint(queues_nup_nlp[agg][tor]);
                   ((LosslessQueue*)queues_nup_nlp[agg][tor])->setRemoteEndpoint(queues_nlp_nup[tor][agg]);

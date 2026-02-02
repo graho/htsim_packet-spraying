@@ -4,6 +4,7 @@
 #include "queue.h"
 #include "ndppacket.h"
 #include "queue_lossless.h"
+#include "uecpacket.h"
 
 simtime_picosec BaseQueue::_update_period = timeFromUs(0.1);
 
@@ -149,7 +150,6 @@ Queue::completeService()
 
     //used to compute queue utilization
     log_packet_send(drainTime(pkt));
-
     /* tell the packet to move on to the next pipe */
     pkt->sendOn();
 

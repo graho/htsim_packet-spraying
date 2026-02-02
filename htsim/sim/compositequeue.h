@@ -71,12 +71,12 @@ class CompositeQueue : public Queue {
     static bool _collect_data;
     static bool _use_timeouts;
     static bool scenario_micro_failures;
+    bool decide_ECN();
 
  protected:
     // Mechanism
     void beginService(); // start serving the item at the head of the queue
     void completeService(); // wrap up serving the item at the head of the queue
-    bool decide_ECN();
 
     bool _disable_trim;
 

@@ -6,6 +6,8 @@
 #include "queue_lossless.h"
 #include "queue_lossless_output.h"
 #include "../failuregenerator.h"
+#include "../uecpacket.h"
+#include "compositequeue.h"
 
 unordered_map<BaseQueue*,uint32_t> FatTreeSwitch::_port_flow_counts;
 bool FatTreeSwitch::_log_link_utilization = false;
@@ -69,6 +71,25 @@ void FatTreeSwitch::receivePacket(Packet& pkt){
         pkt.sendOn();
     }
 };
+
+void FatTreeSwitch::ack_mirror_ecn(UecAckPacket* ackpkt) {
+    if (_tor_uplink_queues.empty()) return;
+
+    double sum = 0.0;
+    int cnt = 0;
+    for (auto* q : _tor_uplink_queues) {
+        if (!q) continue;
+        sum += q->decide_ECN() ? 1 : 0;
+        cnt++;
+    }
+    if (cnt == 0) return;
+
+    double mean = sum / cnt;
+
+    if ((rand() / (double)RAND_MAX) < mean) {
+        ackpkt->set_ecn_echo(true);
+    }
+}
 
 void FatTreeSwitch::addHostPort(int addr, int flowid, PacketSink* transport_port){
     Route* rt = new Route();

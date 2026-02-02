@@ -2,11 +2,13 @@
 #ifndef _FATTREESWITCH_H
 #define _FATTREESWITCH_H
 
-#include "switch.h"
-#include "callback_pipe.h"
+#include "../switch.h"
+#include "../callback_pipe.h"
 #include <unordered_map>
 
 class FatTreeTopology;
+class UecAckPacket;
+class CompositeQueue;
 
 /*
  * Copyright (C) 2013-2014 Universita` di Pisa. All rights reserved.
@@ -124,6 +126,10 @@ public:
     static void set_strategy(routing_strategy s) { assert (_strategy==NIX); _strategy = s; }
     static void set_ar_fraction(uint16_t f) { assert(f>=1);_ar_fraction = f;} 
 
+    // used for early congestion signals from a ToR Ack ECN-marking
+    void add_tor_uplink_queue(CompositeQueue* q) { _tor_uplink_queues.push_back(q); }
+    void ack_mirror_ecn(UecAckPacket* ackpkt);
+
 
     static routing_strategy _strategy;
     static uint16_t _ar_fraction;
@@ -145,6 +151,7 @@ private:
     Pipe* _pipe;
     FatTreeTopology* _ft;
     
+    std::vector<CompositeQueue*> _tor_uplink_queues;
     //CAREFUL: can't always have a single FIB for all up destinations when there are failures!
     vector<FibEntry*>* _uproutes;
 

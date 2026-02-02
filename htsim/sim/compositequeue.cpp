@@ -4,6 +4,7 @@
 #include <iostream>
 #include <sstream>
 #include "ecn.h"
+#include "datacenter/fat_tree_switch.h"
 
 static int global_queue_id=0;
 bool CompositeQueue::_collect_data = false;
@@ -132,6 +133,21 @@ void CompositeQueue::completeService(){
     }
     
     pkt->flow().logTraffic(*pkt,*this,TrafficLogger::PKT_DEPART);
+    
+    
+    // temporary ack mirroring implementation
+    bool ack_mirroring = true;
+    if (ack_mirroring){
+        UecAckPacket* ackPkt = dynamic_cast<UecAckPacket*>(pkt);
+        FatTreeSwitch* ftSwitch = dynamic_cast<FatTreeSwitch* >(_switch); 
+        const std::string& qn = nodename();
+        if (ackPkt && ftSwitch && ftSwitch->getType() == 1 && qn.find("->DST") != std::string::npos){ //if this queue is attached to a tor
+                ftSwitch->ack_mirror_ecn(ackPkt);
+        }
+
+    }
+
+
     pkt->sendOn();
 
     //_virtual_time += drainTime(pkt);

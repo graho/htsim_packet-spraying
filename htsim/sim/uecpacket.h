@@ -232,6 +232,7 @@ public:
 
     inline void set_bitmap(uint64_t bitmap){_sack_bitmap = bitmap;};
     /* inline pull_quanta pullno() const {return _pullno;}*/
+    inline void set_ecn_echo(bool ecn_echo) {_ecn_echo = ecn_echo;}
     uint16_t  ev() const {return _ev;}
     inline bool ecn_echo() const {return _ecn_echo;}
     uint64_t bitmap() const {return _sack_bitmap;}
