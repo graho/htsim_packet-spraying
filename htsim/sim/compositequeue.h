@@ -24,7 +24,7 @@ class CompositeQueue : public Queue {
  public:
     CompositeQueue(linkspeed_bps bitrate, mem_b maxsize, 
                    EventList &eventlist, QueueLogger* logger, 
-                   uint16_t trim_size, bool disable_trim=false);
+                   uint16_t trim_size, bool disable_trim=false, bool mirror_ecn = false);
     virtual void receivePacket(Packet& pkt);
     virtual void doNextEvent();
     // should really be private, but loggers want to see
@@ -79,6 +79,7 @@ class CompositeQueue : public Queue {
     void completeService(); // wrap up serving the item at the head of the queue
 
     bool _disable_trim;
+    bool _mirror_ecn;
 
     int _serv;
     int _ratio_high, _ratio_low, _crt;

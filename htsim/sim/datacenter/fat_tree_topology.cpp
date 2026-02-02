@@ -41,6 +41,7 @@ mem_b FatTreeTopology::_ecn_low = 0;
 mem_b FatTreeTopology::_ecn_high = 0;
 uint32_t FatTreeTopology::_num_failed_links = 0;
 double FatTreeTopology::_failed_link_ratio = 0.5;
+bool FatTreeTopology::_mirror_ecn = false;
 
 void
 FatTreeTopology::set_tier_parameters(int tier, int radix_up, int radix_down, mem_b queue_up, mem_b queue_down, int bundlesize, linkspeed_bps linkspeed, int oversub) {
@@ -730,7 +731,7 @@ FatTreeTopology::alloc_queue(QueueLogger* queueLogger, linkspeed_bps speed, mem_
     case COMPOSITE:
         {
             CompositeQueue* q = new CompositeQueue(speed, queuesize, *_eventlist, queueLogger,
-                                                   FatTreeSwitch::_trim_size, FatTreeSwitch::_disable_trim);
+                                                   FatTreeSwitch::_trim_size, FatTreeSwitch::_disable_trim, _mirror_ecn);
 
             if (_enable_ecn){
                 if (!tor || dir == UPLINK || _enable_ecn_on_tor_downlink) {

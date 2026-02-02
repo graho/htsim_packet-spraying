@@ -14,7 +14,7 @@ bool CompositeQueue::_use_timeouts = true;
 #define DEBUG_QUEUE_ID -1 // set to queue ID to enable debugging
 
 CompositeQueue::CompositeQueue(linkspeed_bps bitrate, mem_b maxsize, EventList& eventlist, 
-                               QueueLogger* logger, uint16_t trim_size, bool disable_trim)
+                               QueueLogger* logger, uint16_t trim_size, bool disable_trim, bool mirror_ecn)
     : Queue(bitrate, maxsize, eventlist, logger)
 {
     _disable_trim = disable_trim;
@@ -32,6 +32,7 @@ CompositeQueue::CompositeQueue(linkspeed_bps bitrate, mem_b maxsize, EventList& 
     _num_bounced = 0;
     _ecn_minthresh = maxsize*2; // don't set ECN by default
     _ecn_maxthresh = maxsize*2; // don't set ECN by default
+    _mirror_ecn = mirror_ecn;
 
     _return_to_sender = false;
 
@@ -127,6 +128,17 @@ void CompositeQueue::completeService(){
 //            if (decide_ECN()) {
 //                pkt->set_flags(pkt->flags() | ECN_CE);
 //            }
+           
+        // temporary ack mirroring implementation
+        if (_mirror_ecn){
+            UecAckPacket* ackPkt = dynamic_cast<UecAckPacket*>(pkt);
+            FatTreeSwitch* ftSwitch = dynamic_cast<FatTreeSwitch* >(_switch); 
+            const std::string& qn = nodename();
+            if (ackPkt && ftSwitch && ftSwitch->getType() == 1 && qn.find("->DST") != std::string::npos){ //if this queue is attached to a tor
+                ftSwitch->ack_mirror_ecn(ackPkt);
+            }
+
+        }
         }
     } else {
         assert(0);
@@ -134,18 +146,7 @@ void CompositeQueue::completeService(){
     
     pkt->flow().logTraffic(*pkt,*this,TrafficLogger::PKT_DEPART);
     
-    
-    // temporary ack mirroring implementation
-    bool ack_mirroring = true;
-    if (ack_mirroring){
-        UecAckPacket* ackPkt = dynamic_cast<UecAckPacket*>(pkt);
-        FatTreeSwitch* ftSwitch = dynamic_cast<FatTreeSwitch* >(_switch); 
-        const std::string& qn = nodename();
-        if (ackPkt && ftSwitch && ftSwitch->getType() == 1 && qn.find("->DST") != std::string::npos){ //if this queue is attached to a tor
-                ftSwitch->ack_mirror_ecn(ackPkt);
-        }
 
-    }
 
 
     pkt->sendOn();

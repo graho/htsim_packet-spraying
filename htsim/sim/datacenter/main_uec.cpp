@@ -114,6 +114,7 @@ int main(int argc, char **argv) {
     double mult_decrease_scaling_factor = UecSrc::get_mult_decrease_scaling_factor();
     bool use_exp_avg_ecn = UecSrc::get_use_exp_avg_ecn();
     bool input_fail_on = false;
+    FatTreeTopology::set_mirror_ecn(false); // default
 
     string data_collection_dir = "";
     htsim::DataCollector& data_collector = htsim::DataCollector::get_instance();
@@ -581,7 +582,11 @@ int main(int argc, char **argv) {
                 FatTreeSwitch::set_strategy(FatTreeSwitch::RR);
             }
             i++;
-        } else {
+        } else if (!strcmp(argv[i],"-mirror_ecn")) {
+                printf("Setting static _mirror_ecn flag on FatTreeTopology\n"); // tmp. debug
+                FatTreeTopology::set_mirror_ecn(true);
+        }
+        else {
             cout << "Unknown parameter " << argv[i] << endl;
             exit_error(argv[0]);
         }

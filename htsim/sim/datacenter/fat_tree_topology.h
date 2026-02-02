@@ -57,6 +57,9 @@ public:
     queue_type _qt;
     queue_type _sender_qt;
 
+    static bool _mirror_ecn;  
+    static void set_mirror_ecn(bool mirror_ecn) { _mirror_ecn = mirror_ecn; }
+
     // For regular topologies, just use the constructor.  For custom topologies, load from a config file.
     static FatTreeTopology* load(const char * filename, QueueLoggerFactory* logger_factory, EventList& eventlist,
                                  mem_b queuesize, queue_type q_type, queue_type sender_q_type);

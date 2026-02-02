@@ -85,9 +85,14 @@ void FatTreeSwitch::ack_mirror_ecn(UecAckPacket* ackpkt) {
     if (cnt == 0) return;
 
     double mean = sum / cnt;
+    double r =  (rand() / (double)RAND_MAX);
+    //printf("rand %lf , mean: %lf    : ", r, mean);
 
-    if ((rand() / (double)RAND_MAX) < mean) {
+    if (r < mean) {
+        //printf("Setting ECN on ack!\n");
         ackpkt->set_ecn_echo(true);
+    } else{
+        //printf("No ECN set\n");
     }
 }
 
