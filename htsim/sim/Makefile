@@ -6,7 +6,7 @@ CC=g++
 CFLAGS = -Wall -std=c++17 -g -Wsign-compare -Wuninitialized -fPIE
 #CFLAGS += -fsanitize=address -fno-omit-frame-pointer -fsanitize=undefined
 #CFLAGS += -O0 -g -o # for gdb debugging
-CFLAGS += -O3
+#CFLAGS += -O3
 
 all:	libhtsim.a parse_output $(SUBDIRS)
 
