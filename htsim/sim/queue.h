@@ -114,6 +114,9 @@ class Queue : public BaseQueue {
     int num_drops() const {return _num_drops;}
     void reset_drops() {_num_drops = 0;}
 
+    static void reportAllQueueDrops();  
+    static void registerQueue(Queue* q);
+
  protected:
     // Mechanism
     // start serving the item at the head of the queue
@@ -121,6 +124,8 @@ class Queue : public BaseQueue {
 
     // wrap up serving the item at the head of the queue
     virtual void completeService(); 
+
+    static vector<Queue*> _queue_registry;
 
     mem_b _queuesize;
     CircularBuffer<Packet*> _enqueued;

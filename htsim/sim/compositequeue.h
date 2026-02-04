@@ -72,6 +72,7 @@ class CompositeQueue : public Queue {
     static bool _use_timeouts;
     static bool scenario_micro_failures;
     bool decide_ECN();
+    bool decide_ECN_given_r(uint64_t r);
 
  protected:
     // Mechanism

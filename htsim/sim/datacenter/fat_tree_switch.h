@@ -5,6 +5,7 @@
 #include "../switch.h"
 #include "../callback_pipe.h"
 #include <unordered_map>
+#include <random>
 
 class FatTreeTopology;
 class UecAckPacket;
@@ -162,6 +163,9 @@ private:
     uint32_t _crt_route;
     uint32_t _hash_salt;
     simtime_picosec _last_choice;
+
+    std::mt19937_64 _ack_rng; // independet source of randomness for ecn_mirror marking
+    std::uniform_real_distribution<double> _ack_u01{0.0, 1.0};
 
     unordered_map<Packet*,bool> _packets;
 };

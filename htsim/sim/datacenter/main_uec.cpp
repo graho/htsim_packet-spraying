@@ -620,6 +620,10 @@ int main(int argc, char **argv) {
         FatTreeSwitch::set_strategy(FatTreeSwitch::ECMP);
     }
 
+    if(!param_ecn_set){
+        ecn_low = 0.2 * queuesize;
+        ecn_high = 0.8 * queuesize;
+    }
     queuesize = memFromPkt(queuesize);
 
     if (ecn){
@@ -959,7 +963,7 @@ int main(int argc, char **argv) {
             	uec_src->initNscc(cwnd_b, network_max_unloaded_rtt);
         	}
         }
-        //uec_srcs.push_back(uec_src);
+        uec_srcs.push_back(uec_src);
         uec_src->setSrc(src);
         uec_src->setDst(dest);
 
@@ -1086,6 +1090,7 @@ int main(int argc, char **argv) {
     }
 
     cout << "Done" << endl;
+    Queue::reportAllQueueDrops();
     int new_pkts = 0, rtx_pkts = 0, bounce_pkts = 0, rts_pkts = 0, ack_pkts = 0;
     for (size_t ix = 0; ix < uec_srcs.size(); ix++) {
         new_pkts += uec_srcs[ix]->_new_packets_sent;
@@ -1098,7 +1103,6 @@ int main(int argc, char **argv) {
     if (input_fail_on) {
         FAILURE_GENERATOR->createLoggingData();
         FAILURE_GENERATOR->save_failure_list();
-
     }
     if (FatTreeSwitch::_log_switch_stats) {
         for (int i = 0; i < topo[0]->switches_lp.size(); i++) {

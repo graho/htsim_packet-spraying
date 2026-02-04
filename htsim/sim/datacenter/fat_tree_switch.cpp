@@ -14,7 +14,8 @@ bool FatTreeSwitch::_log_link_utilization = false;
 int FatTreeSwitch::_num_disable_per_switch = 0;
 bool FatTreeSwitch::_log_switch_stats = false;
 
-FatTreeSwitch::FatTreeSwitch(EventList& eventlist, string s, switch_type t, uint32_t id,simtime_picosec delay, FatTreeTopology* ft): Switch(eventlist, s) {
+FatTreeSwitch::FatTreeSwitch(EventList& eventlist, string s, switch_type t, uint32_t id,simtime_picosec delay, FatTreeTopology* ft): Switch(eventlist, s), _ack_rng(0xC0FFEEULL ^ (uint64_t)id)
+    , _ack_u01(0.0, 1.0){
     _id = id;
     _type = t;
     _pipe = new CallbackPipe(delay,eventlist, this);
@@ -79,20 +80,18 @@ void FatTreeSwitch::ack_mirror_ecn(UecAckPacket* ackpkt) {
     int cnt = 0;
     for (auto* q : _tor_uplink_queues) {
         if (!q) continue;
-        sum += q->decide_ECN() ? 1 : 0;
+        sum += q->decide_ECN_given_r(_ack_u01(_ack_rng)) ? 1 : 0;
         cnt++;
     }
     if (cnt == 0) return;
-
+    
     double mean = sum / cnt;
-    double r =  (rand() / (double)RAND_MAX);
-    //printf("rand %lf , mean: %lf    : ", r, mean);
+    double r = _ack_u01(_ack_rng);
 
     if (r < mean) {
-        //printf("Setting ECN on ack!\n");
-        ackpkt->set_ecn_echo(true);
-    } else{
-        //printf("No ECN set\n");
+        ackpkt->set_flags(ackpkt->flags() | ECN_CE);
+    } else {
+        printf("No ECN set\n");
     }
 }
 

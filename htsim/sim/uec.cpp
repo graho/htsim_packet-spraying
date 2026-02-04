@@ -999,6 +999,11 @@ void UecSrc::processAck(const UecAckPacket& pkt) {
     _nic.logReceivedCtrl(pkt.size());
     
     auto cum_ack = pkt.cumulative_ack();
+    bool ce = (bool)(pkt.flags() & ECN_CE);
+    bool ecn_echo_or_ce = pkt.ecn_echo() || ce;
+    //if(ce){
+    //    cout << "ce detected on ack at time " << GLOBAL_TIME << endl;
+    //}
 
     if (_collect_data) {
         _list_psn_over_time.push_back(pkt.acked_psn());
@@ -1047,7 +1052,7 @@ void UecSrc::processAck(const UecAckPacket& pkt) {
     auto i = _tx_bitmap.find(acked_psn);
     uint32_t ooo = pkt.ooo();
 
-    if (pkt.ecn_echo()) {
+    if (ecn_echo_or_ce) {
         last_ecn = eventlist().now();
         if (_collect_data) {
             _list_ecn_received.push_back(std::make_pair(eventlist().now() / 1000, 1));
@@ -1085,7 +1090,7 @@ void UecSrc::processAck(const UecAckPacket& pkt) {
         }
         update_base_rtt(_raw_rtt, pkt_size);
         if(_raw_rtt >= _base_rtt) {
-            update_delay(_raw_rtt, true, pkt.ecn_echo());
+            update_delay(_raw_rtt, true, ecn_echo_or_ce);
             delay = _raw_rtt - _base_rtt; 
         }else{
             delay = get_avg_delay();
@@ -1134,7 +1139,7 @@ void UecSrc::processAck(const UecAckPacket& pkt) {
 
     
 
-    average_ecn_bytes(pkt_size,newly_recvd_bytes, pkt.ecn_echo());
+    average_ecn_bytes(pkt_size,newly_recvd_bytes, ecn_echo_or_ce);
 
     if(_flow.flow_id() == _debug_flowid ){
         cout <<  timeAsUs(eventlist().now()) << " flowid " << _flow.flow_id() << " track_avg_rtt " << timeAsUs(get_avg_delay())
@@ -1158,7 +1163,7 @@ void UecSrc::processAck(const UecAckPacket& pkt) {
             (this->*updateCwndOnAck)(false, delay, newly_recvd_bytes - pkt_size);
         }
         else */
-        (this->*updateCwndOnAck)(pkt.ecn_echo(), delay, newly_recvd_bytes);
+        (this->*updateCwndOnAck)(ecn_echo_or_ce, delay, newly_recvd_bytes);
     }
 
     if (_load_balancing_algo == MPRDMA) {
@@ -1387,7 +1392,7 @@ void UecSrc::mark_packet_for_retransmission(UecBasePacket::seq_t psn, uint16_t p
         _cwnd = max(_cwnd - pktsize, (mem_b)_mtu);
     }
     
-    //_rtx_count ++;
+    _rtx_packets_sent++;
 }
 
 void UecSrc::dontUpdateCwndOnAck(bool skip, simtime_picosec delay, mem_b newly_acked_bytes) {

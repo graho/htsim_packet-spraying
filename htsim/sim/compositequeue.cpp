@@ -89,6 +89,22 @@ bool CompositeQueue::decide_ECN() {
     return false;
 }
 
+// decide ECN that doesnt influence global RNG state
+// takes random number {0,1} instead of calling random(
+bool CompositeQueue::decide_ECN_given_r(uint64_t r) {
+    //ECN mark on deque
+    if (_queuesize_low > _ecn_maxthresh) {
+        return true;
+    } else if (_queuesize_low > _ecn_minthresh) {
+        uint64_t p = (0x7FFFFFFF * (_queuesize_low - _ecn_minthresh))/(_ecn_maxthresh - _ecn_minthresh);
+        if (r < p) {
+            return true;
+        }
+    }
+    return false;
+}
+
+
 void CompositeQueue::completeService(){
     Packet* pkt;
     if (_serv==QUEUE_LOW){
@@ -284,6 +300,7 @@ void CompositeQueue::receivePacket(Packet& pkt)
                 if (_disable_trim) {
                     booted_pkt->free();
                     _num_drops++;
+                    //FAILURE_GENERATOR->nr_dropped_packets++;
                     /* cout << "A [ " << _enqueued_low.size() << " " << _enqueued_high.size() << " ] DROP "
                          << " flowid " << booted_pkt->flow_id()<< endl; */
                 } else {
@@ -355,6 +372,7 @@ void CompositeQueue::receivePacket(Packet& pkt)
                 }
                 pkt.free();
                 _num_drops++;
+                //FAILURE_GENERATOR->nr_dropped_packets++;
                 return;
             }
             //strip packet the arriving packet - low priority queue is full

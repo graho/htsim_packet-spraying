@@ -6,7 +6,22 @@
 #include "queue_lossless.h"
 #include "uecpacket.h"
 
+
 simtime_picosec BaseQueue::_update_period = timeFromUs(0.1);
+
+// static regsitry, to print queue drops after simulations
+vector<Queue*> Queue::_queue_registry;
+
+void Queue::registerQueue(Queue* q) {  
+    _queue_registry.push_back(q);  
+}  
+  
+void Queue::reportAllQueueDrops() {  
+    for (size_t i = 0; i < _queue_registry.size(); i++) {  
+        Queue* q = _queue_registry[i];  
+        cout << "Queue " << q->_nodename << ": _num_drops: " << q->_num_drops << endl;  
+    }  
+}
 
 // base queue is a generic queue that we can log, but doesn't actually store anything
 BaseQueue::BaseQueue(linkspeed_bps bitrate, EventList& eventlist, QueueLogger* logger)
@@ -125,6 +140,7 @@ Queue::Queue(linkspeed_bps bitrate, mem_b maxsize, EventList& eventlist,
     stringstream ss;
     ss << "queue(" << bitrate/1000000 << "Mb/s," << maxsize << "bytes)";
     _nodename = ss.str();
+    registerQueue(this);  
 }
 
 
