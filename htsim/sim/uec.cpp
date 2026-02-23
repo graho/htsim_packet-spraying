@@ -1381,7 +1381,7 @@ void UecSrc::multiplicative_decrease(uint32_t newly_acked_bytes){
     _increase = false;
     _fi_count = 0;
     simtime_picosec avg_delay = get_avg_delay();
-    if (avg_delay > _target_Qdelay){
+    if (avg_delay > _target_Qdelay || _enable_ecn_mirror){
         if (eventlist().now() - _last_dec_time > _base_rtt){
             _cwnd *= max(1-_gamma*(avg_delay-_target_Qdelay)/avg_delay, 0.5);/*_max_md_jump instead of 1*/
             _last_dec_time = eventlist().now();
@@ -1440,7 +1440,7 @@ void UecSrc::updateCwndOnAck_NSCC(bool skip, simtime_picosec delay, mem_b newly_
         if (_flow.flow_id() == _debug_flowid || UecSrc::_debug) {
             cout << timeAsUs(eventlist().now()) <<" flowid " << _flow.flow_id()<< " " << _flow.str() << " proportional_increase _nscc_cwnd " << _cwnd << endl;
         }
-    } else if (skip && delay >= _target_Qdelay) {    
+    } else if (skip && (_enable_ecn_mirror || delay >= _target_Qdelay)) { // if we're using ecn-mirror, a ecn is signal enough for full uplink queues   
         multiplicative_decrease(newly_acked_bytes);
         if (_flow.flow_id() == _debug_flowid || UecSrc::_debug) {
             cout << timeAsUs(eventlist().now()) <<" flowid " << _flow.flow_id()<< " " << _flow.str() << " multiplicative_decrease _nscc_cwnd " << _cwnd << endl;
