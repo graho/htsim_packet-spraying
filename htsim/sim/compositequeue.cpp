@@ -93,7 +93,7 @@ bool CompositeQueue::decide_ECN() {
 // takes random number {0,1} instead of calling random(
 bool CompositeQueue::decide_ECN_given_r(uint64_t r) {
     //ECN mark on deque
-    if (_queuesize_low > 0.8 * _maxsize) {
+    if (_queuesize_low > 0.9 * _maxsize) {
         return true;
     }
    // else if (_queuesize_low > _ecn_minthresh) {
