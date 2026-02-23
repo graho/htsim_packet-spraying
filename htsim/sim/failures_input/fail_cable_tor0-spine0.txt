@@ -1,5 +1,5 @@
 Cable-Fail: ON
-Cable-Fail-Start-After: 7500000
+Cable-Fail-Start-After: 60000000
 Cable-Fail-Duration: ON
 Cable-Fail-Duration-Time: 100000000
 Cable-Fail-Max-Percent: 1
