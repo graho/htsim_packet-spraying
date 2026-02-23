@@ -9,6 +9,8 @@
 #include <chrono>
 #include <set>
 #include <unordered_map>
+#include <string>
+
 
 
 class failuregenerator {
@@ -229,6 +231,7 @@ class failuregenerator {
     bool use_list_cable_to_fail = false;
     bool need_to_save = false;
 
+    std::string save_dir;
 
   private:
 };

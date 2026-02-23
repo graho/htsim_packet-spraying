@@ -1471,8 +1471,15 @@ void failuregenerator::createLoggingData() {
 
     std::cout << "Total number of dropped packets: " << nr_dropped_packets << std::endl;
 
+    if(!save_dir.empty()){
+        if (save_dir.back() != '/'){
+            save_dir = save_dir + "/";
+        }
+        std::cout << "Saving faliure info to " << save_dir << std::endl;
+    }
+
     // Switch Packet drops
-    string file_name = "switch_drops/switch_drops.txt";
+    string file_name = save_dir + "switch_drops/switch_drops.txt";
     std::ofstream MyFileSwitchDrops(file_name, std::ios_base::app);
 
     for (const auto p : _list_switch_packet_drops) {
@@ -1482,7 +1489,7 @@ void failuregenerator::createLoggingData() {
     MyFileSwitchDrops.close();
 
     // Cable Packet drops
-    file_name = "cable_drops/cable_drops.txt";
+    file_name = save_dir + "cable_drops/cable_drops.txt";
     std::ofstream MyFileCableDrops(file_name, std::ios_base::app);
 
     for (const auto p : _list_cable_packet_drops) {
@@ -1491,7 +1498,7 @@ void failuregenerator::createLoggingData() {
     MyFileCableDrops.close();
 
     // Switch Failures
-    file_name = "switch_failures/switch_failures.txt";
+    file_name = save_dir + "switch_failures/switch_failures.txt";
     std::ofstream MyFileSwitchFailures(file_name, std::ios_base::app);
 
     for (const auto &p : _list_switch_failures) {
@@ -1500,7 +1507,7 @@ void failuregenerator::createLoggingData() {
     MyFileSwitchFailures.close();
 
     // Cable Failures
-    file_name = "cable_failures/cable_failures.txt";
+    file_name = save_dir + "cable_failures/cable_failures.txt";
     std::ofstream MyFileCableFailures(file_name, std::ios_base::app);
 
     for (const auto &p : _list_cable_failures) {
@@ -1509,7 +1516,7 @@ void failuregenerator::createLoggingData() {
     MyFileCableFailures.close();
 
     // Routing Failed Switch
-    file_name = "routing_failed_switch/routing_failed_switch.txt";
+    file_name = save_dir + "routing_failed_switch/routing_failed_switch.txt";
     std::ofstream MyFileRoutingFailedSwitch(file_name, std::ios_base::app);
     for (const auto p : _list_routed_failing_switches) {
         MyFileRoutingFailedSwitch << p << std::endl;
@@ -1517,7 +1524,7 @@ void failuregenerator::createLoggingData() {
     MyFileRoutingFailedSwitch.close();
 
     // Routing Failed Cable
-    file_name = "routing_failed_cable/routing_failed_cable.txt";
+    file_name = save_dir + "routing_failed_cable/routing_failed_cable.txt";
     std::ofstream MyFileRoutingFailedCable(file_name, std::ios_base::app);
     for (const auto p : _list_routed_failing_cables) {
         MyFileRoutingFailedCable << p << std::endl;
@@ -1525,7 +1532,7 @@ void failuregenerator::createLoggingData() {
     MyFileRoutingFailedCable.close();
 
     // Switch Degradations
-    file_name = "switch_degradations/switch_degradations.txt";
+    file_name = save_dir + "switch_degradations/switch_degradations.txt";
     std::ofstream MyFileSwitchDegradations(file_name, std::ios_base::app);
     for (const auto p : _list_switch_degradations) {
         MyFileSwitchDegradations << p << std::endl;
@@ -1533,7 +1540,7 @@ void failuregenerator::createLoggingData() {
     MyFileSwitchDegradations.close();
 
     // Cable Degradations
-    file_name = "cable_degradations/cable_degradations.txt";
+    file_name = save_dir + "cable_degradations/cable_degradations.txt";
     std::ofstream MyFileCableDegradations(file_name, std::ios_base::app);
     for (const auto p : _list_cable_degradations) {
         MyFileCableDegradations << p << std::endl;
@@ -1541,7 +1548,7 @@ void failuregenerator::createLoggingData() {
     MyFileCableDegradations.close();
 
     // Random Packet Drops
-    file_name = "random_packet_drops/random_packet_drops.txt";
+    file_name = save_dir + "random_packet_drops/random_packet_drops.txt";
     std::ofstream MyFileRandomPacketDrops(file_name, std::ios_base::app);
     for (const auto p : _list_random_packet_drops) {
         MyFileRandomPacketDrops << p << std::endl;
