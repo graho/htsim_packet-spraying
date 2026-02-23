@@ -93,14 +93,15 @@ bool CompositeQueue::decide_ECN() {
 // takes random number {0,1} instead of calling random(
 bool CompositeQueue::decide_ECN_given_r(uint64_t r) {
     //ECN mark on deque
-    if (_queuesize_low > _ecn_maxthresh) {
+    if (_queuesize_low > 0.8 * _maxsize) {
         return true;
-    } else if (_queuesize_low > _ecn_minthresh) {
-        uint64_t p = (0x7FFFFFFF * (_queuesize_low - _ecn_minthresh))/(_ecn_maxthresh - _ecn_minthresh);
-        if (r < p) {
-            return true;
-        }
     }
+   // else if (_queuesize_low > _ecn_minthresh) {
+   //     uint64_t p = (0x7FFFFFFF * (_queuesize_low - _ecn_minthresh))/(_ecn_maxthresh - _ecn_minthresh);
+   //     if (r < p) {
+   //         return true;
+   //     }
+   // }
     return false;
 }
 
@@ -150,7 +151,7 @@ void CompositeQueue::completeService(){
             UecAckPacket* ackPkt = dynamic_cast<UecAckPacket*>(pkt);
             FatTreeSwitch* ftSwitch = dynamic_cast<FatTreeSwitch* >(_switch); 
             const std::string& qn = nodename();
-            if (ackPkt && ftSwitch && ftSwitch->getType() == 1 && qn.find("->DST") != std::string::npos){ //if this queue is attached to a tor
+            if (ackPkt && ftSwitch && ftSwitch->getType() == 1 && qn.find("->DST") != std::string::npos){ //if this queue is attached to a tor going towards host-server
                 ftSwitch->ack_mirror_ecn(ackPkt);
             }
 
@@ -274,7 +275,8 @@ void CompositeQueue::receivePacket(Packet& pkt)
 
             std::string file_name = (SAVE_DATA_FOLDER + "/queueSize/queueSize" + result + ".txt");
             std::ofstream MyQueueFile(file_name, std::ios_base::app);
-            MyQueueFile << eventlist().now() / 1000 << "," << int(_queuesize_low * 8 / (_bitrate / 1e9))  << std::endl;
+            MyQueueFile << eventlist().now() / 1000 << "," << _queuesize_low * 8  << std::endl;
+            //MyQueueFile << eventlist().now() / 1000 << "," << int(_queuesize_low * 8 / (_bitrate / 1e9))  << std::endl;
 
             MyQueueFile.close();
         }
