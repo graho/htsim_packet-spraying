@@ -90,9 +90,7 @@ void FatTreeSwitch::ack_mirror_ecn(UecAckPacket* ackpkt) {
 
     if (r < mean) {
         ackpkt->set_flags(ackpkt->flags() | ECN_CE);
-    } else {
-        printf("No ECN set\n");
-    }
+    } 
 }
 
 void FatTreeSwitch::addHostPort(int addr, int flowid, PacketSink* transport_port){

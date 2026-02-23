@@ -842,6 +842,7 @@ int main(int argc, char **argv) {
     }
 
     if (!SAVE_DATA_FOLDER.empty())  {
+        FAILURE_GENERATOR->save_dir = SAVE_DATA_FOLDER;
         system((string("mkdir -p ") + SAVE_DATA_FOLDER).c_str());
     }
 
@@ -862,6 +863,7 @@ int main(int argc, char **argv) {
         system((string("rm -rf ") + base_dir + "dropped/*").c_str());
         system((string("rm -rf ") + base_dir + "nack/*").c_str());
         system((string("rm -rf ") + base_dir + "ecn/*").c_str());
+        system((string("rm -rf ") + base_dir + "delay/*").c_str());
         system((string("rm -rf ") + base_dir + "rtt/*").c_str());
         system((string("rm -rf ") + base_dir + "new_entropy/*").c_str());
         system((string("rm -rf ") + base_dir + "valid_entropy/*").c_str());
@@ -898,6 +900,7 @@ int main(int argc, char **argv) {
         system((string("mkdir -p ") + base_dir + "dropped/").c_str());
         system((string("mkdir -p ") + base_dir + "nack/").c_str());
         system((string("mkdir -p ") + base_dir + "ecn/").c_str());
+        system((string("mkdir -p ") + base_dir + "delay/").c_str());
         system((string("mkdir -p ") + base_dir + "rtt/").c_str());
         system((string("mkdir -p ") + base_dir + "new_entropy/").c_str());
         system((string("mkdir -p ") + base_dir + "valid_entropy/").c_str());

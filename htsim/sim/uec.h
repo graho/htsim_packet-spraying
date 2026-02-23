@@ -624,6 +624,7 @@ private:
     vector<pair<simtime_picosec, uint64_t>> _list_cwd;
     vector<tuple<simtime_picosec, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t>> _list_rtt;
     vector<pair<simtime_picosec, uint64_t>> _list_nack;
+    vector<pair<simtime_picosec, uint64_t>> _list_delay;
     vector<pair<simtime_picosec, uint64_t>> _list_ecn_received;
     vector<pair<simtime_picosec, uint64_t>> _list_valid_entropies;
 

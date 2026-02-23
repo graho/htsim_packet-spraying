@@ -103,7 +103,7 @@ void UecSrc::initNsccParams(simtime_picosec network_rtt,
     _network_rtt = network_rtt; 
     _network_bdp = timeAsSec(_network_rtt)*(_network_linkspeed/8);
 
-    _target_Qdelay = timeFromUs(6u);
+    //_target_Qdelay = timeFromUs(6u);
 
     _qa_threshold = 4 * _target_Qdelay; 
 
@@ -968,6 +968,15 @@ bool UecSrc::checkFinished(UecDataPacket::seq_t cum_ack) {
             }
 
             MyFileRTT.close();
+
+            // delay
+            file_name = (base_dir + "/delay/delay" + _name + "_" + ".txt");
+            std::ofstream MyFileDelay(file_name, std::ios::trunc);
+
+            for (const auto& p : _list_delay) {
+                MyFileDelay << p.first << "," << p.second << std::endl;
+            }
+
         }
 
 
@@ -1055,7 +1064,12 @@ void UecSrc::processAck(const UecAckPacket& pkt) {
     if (ecn_echo_or_ce) {
         last_ecn = eventlist().now();
         if (_collect_data) {
-            _list_ecn_received.push_back(std::make_pair(eventlist().now() / 1000, 1));
+            if(!ce){ // normal ECN-ECHO is 1 
+                _list_ecn_received.push_back(std::make_pair(eventlist().now() / 1000, 1));
+            }
+            else{ // ECN-CE on an ACK means it was an ECN-mirror generated, which we mark with 2
+                _list_ecn_received.push_back(std::make_pair(eventlist().now() / 1000, 2));
+            }
         }
     }
 
@@ -1157,6 +1171,13 @@ void UecSrc::processAck(const UecAckPacket& pkt) {
 
 
     mprdma_previous_cwnd = _cwnd;
+
+    if (_collect_data){
+        _list_delay.push_back(std::make_pair(eventlist().now() / 1000, delay)); 
+    }
+    //if collect data
+        // write delay to delay list (timestampNow, delay) // write these to per-flow file
+
     if (_sender_based_cc){
         /*if (pkt.ecn_echo()){
             (this->*updateCwndOnAck)(pkt.ecn_echo(), delay, pkt_size);
