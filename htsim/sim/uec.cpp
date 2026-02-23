@@ -81,6 +81,8 @@ bool UecSrc::_enable_qa_gate = false;
 bool UecSrc::_enable_avg_ecn_over_path = false;
 bool UecSrc::_enable_fast_loss_recovery = false;
 
+bool UecSrc::_enable_ecn_mirror = false;
+
 bool UecSrc::use_exp_avg_ecn = true;
 // The params in the comments are those mentioned in smartt sigcomm24
 // submission. These produced oscillations (fast increase then mult/fair
@@ -1009,10 +1011,7 @@ void UecSrc::processAck(const UecAckPacket& pkt) {
     
     auto cum_ack = pkt.cumulative_ack();
     bool ce = (bool)(pkt.flags() & ECN_CE);
-    bool ecn_echo_or_ce = pkt.ecn_echo() || ce;
-    //if(ce){
-    //    cout << "ce detected on ack at time " << GLOBAL_TIME << endl;
-    //}
+    bool ecn_echo_or_ce = _enable_ecn_mirror ? ce : pkt.ecn_echo(); // only react to (adjust transmission rate) to ecn-mirrors if enabled. Path choice remains unchanged
 
     if (_collect_data) {
         _list_psn_over_time.push_back(pkt.acked_psn());
@@ -1061,7 +1060,7 @@ void UecSrc::processAck(const UecAckPacket& pkt) {
     auto i = _tx_bitmap.find(acked_psn);
     uint32_t ooo = pkt.ooo();
 
-    if (ecn_echo_or_ce) {
+    if (ecn_echo_or_ce || pkt.ecn_echo()) {
         last_ecn = eventlist().now();
         if (_collect_data) {
             if(!ce){ // normal ECN-ECHO is 1 

@@ -236,7 +236,8 @@ public:
     simtime_picosec _when__max_rtt_seen = 0;
     int num_pkts = 0;
     static bool _trim_disbled;
-
+    static bool _enable_ecn_mirror;
+    
     enum Sender_CC {
         DCTCP,
         NSCC,

@@ -585,6 +585,7 @@ int main(int argc, char **argv) {
         } else if (!strcmp(argv[i],"-mirror_ecn")) {
                 printf("Setting static _mirror_ecn flag on FatTreeTopology\n"); // tmp. debug
                 FatTreeTopology::set_mirror_ecn(true);
+                UecSrc::_enable_ecn_mirror = true;
         }
         else {
             cout << "Unknown parameter " << argv[i] << endl;
