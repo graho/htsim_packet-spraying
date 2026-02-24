@@ -91,17 +91,19 @@ bool CompositeQueue::decide_ECN() {
 
 // decide ECN that doesnt influence global RNG state
 // takes random number {0,1} instead of calling random(
-bool CompositeQueue::decide_ECN_given_r(uint64_t r) {
+bool CompositeQueue::decide_ECN_given_r(double u) {
+    const mem_b high_thresh = (_maxsize * 9) /10;
+    const mem_b low_thresh = (_maxsize * 5) /10;
+    assert(high_thresh - low_thresh > 0);
+
     //ECN mark on deque
-    if (_queuesize_low > 0.9 * _maxsize) {
+    if (_queuesize_low > high_thresh) {
         return true;
     }
-   // else if (_queuesize_low > _ecn_minthresh) {
-   //     uint64_t p = (0x7FFFFFFF * (_queuesize_low - _ecn_minthresh))/(_ecn_maxthresh - _ecn_minthresh);
-   //     if (r < p) {
-   //         return true;
-   //     }
-   // }
+    else if (_queuesize_low > low_thresh) {
+        double prob = (double)(_queuesize_low - low_thresh) / (double)(high_thresh - low_thresh); // in (0,1) 
+        return (u < prob);
+    }
     return false;
 }
 
