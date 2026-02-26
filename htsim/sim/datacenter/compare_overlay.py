@@ -50,8 +50,8 @@ SERIES_TYPE_COLORS = {
 
 # Run style mapping (makes overlaid lines distinguishable)
 RUN_STYLE = {
-    "A": {"dash": "solid", "suffix": "Run A"},
-    "B": {"dash": "dot",   "suffix": "Run B"},
+    "A": {"dash": "dot", "suffix": "Standard"},
+    "B": {"dash": "solid",   "suffix": "With ECN-Mirror"},
 }
 
 # ----------------------------
@@ -569,9 +569,9 @@ def plot_two_runs_overlay(
                         x=agg["t"],
                         y=y,
                         mode="lines",
-                        name=f"{run_name} | {series_type}: mean across flows ({AGG_BIN})",
+                        name=f"{run_name} | {series_type}: mean across flows",
                         hovertemplate=(
-                            f"{run_name} | {series_type}: mean ({AGG_BIN})"
+                            f"{run_name} | {series_type}: mean"
                             f"<br>t=%{{x:.3f}} {TIME_UNIT}"
                             f"<br>val=%{{y:.4f}}"
                             "<extra></extra>"
@@ -596,9 +596,9 @@ def plot_two_runs_overlay(
                             x=agg_sum["t"],
                             y=y_sum,
                             mode="lines",
-                            name=f"{run_name} | cwnd: TOTAL sum across flows ({CWD_SUM_BIN})",
+                            name=f"{run_name} | cwnd: TOTAL sum across flows",
                             hovertemplate=(
-                                f"{run_name} | cwnd TOTAL sum ({CWD_SUM_BIN})"
+                                f"{run_name} | cwnd TOTAL sum"
                                 f"<br>t=%{{x:.3f}} {TIME_UNIT}"
                                 f"<br>val=%{{y:.4f}}"
                                 "<extra></extra>"
@@ -615,7 +615,7 @@ def plot_two_runs_overlay(
         add_aggregates(series_a, "A")
         add_aggregates(series_b, "B")
 
-    y_label = "normalized value (0..1) per series type (GLOBAL across both runs)" if NORMALIZE_PER_SERIES_TYPE else "value"
+    y_label = "Normalized Value (0..1) per type" if NORMALIZE_PER_SERIES_TYPE else "value"
 
     fig.update_layout(
         title=f"Overlay comparison — Run A: {run_a}  vs  Run B: {run_b}",
@@ -623,7 +623,7 @@ def plot_two_runs_overlay(
         yaxis_title=y_label,
         hovermode="x unified",
         template="plotly_white",
-        legend_title_text="Click to toggle traces",
+        #legend_title_text="Click to toggle traces",
     )
 
     print("[info] Shared normalization denoms (global max per type):")

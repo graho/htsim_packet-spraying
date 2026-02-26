@@ -718,11 +718,11 @@ bool failuregenerator::fail_new_cable(Pipe *p) {
     temp_failingCables = failingCables;
     temp_failingCables[cable_id] = std::make_pair(failureTime, recoveryTime);
 
-    if (!check_connectivity()) {
-        neededCables.insert(cable_id);
-        std::cout << "Did not fail critical Cable name1: " << cable_name << " id: " << cable_id << std::endl;
-        return false;
-    }
+    //if (!check_connectivity()) {
+    //    neededCables.insert(cable_id);
+    //    std::cout << "Did not fail critical Cable name1: " << cable_name << " id: " << cable_id << std::endl;
+    //    return false;
+    //}
 
     failingCables[cable_id] = std::make_pair(failureTime, recoveryTime);
 
@@ -776,11 +776,11 @@ bool failuregenerator::fail_new_periodic_cable(Pipe *p) {
     temp_periodicFailingCables = periodicFailingCables;
     temp_periodicFailingCables[cable_id] = std::make_pair(failureTime, recoveryTime);
 
-    if (!check_connectivity()) {
-        neededCables.insert(cable_id);
-        std::cout << "Did not fail critical Cable name: " << cable_name << " id: " << cable_id << std::endl;
-        return false;
-    }
+    //if (!check_connectivity()) {
+    //    neededCables.insert(cable_id);
+    //    std::cout << "Did not fail critical Cable name: " << cable_name << " id: " << cable_id << std::endl;
+    //    return false;
+    //}
 
     periodicFailingCables[cable_id] = std::make_pair(failureTime, recoveryTime);
     CableToNrDrops[cable_id] = 1;
