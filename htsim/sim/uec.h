@@ -523,6 +523,8 @@ private:
     void fast_increase(uint32_t newly_acked_bytes,simtime_picosec delay);
     // void fair_decrease(bool can_decrease, uint32_t newly_acked_bytes);
     void multiplicative_decrease(uint32_t newly_acked_bytes);
+    void mirror_decrease(simtime_picosec delay);
+    void mirror_decrease_from_ecn();
     void fulfill_adjustment();
     void mark_packet_for_retransmission(UecBasePacket::seq_t psn, uint16_t pktsize);
     void update_delay(simtime_picosec delay, bool update_avg, bool skip);

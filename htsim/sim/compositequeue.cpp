@@ -93,7 +93,7 @@ bool CompositeQueue::decide_ECN() {
 // takes random number {0,1} instead of calling random(
 bool CompositeQueue::decide_ECN_given_r(double u) {
     const mem_b high_thresh = (_maxsize * 9) /10;
-    const mem_b low_thresh = (_maxsize * 5) /10;
+    const mem_b low_thresh = (_maxsize * 8) /10;
     assert(high_thresh - low_thresh > 0);
 
     //ECN mark on deque

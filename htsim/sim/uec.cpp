@@ -1381,7 +1381,7 @@ void UecSrc::multiplicative_decrease(uint32_t newly_acked_bytes){
     _increase = false;
     _fi_count = 0;
     simtime_picosec avg_delay = get_avg_delay();
-    if (avg_delay > _target_Qdelay || _enable_ecn_mirror){
+    if (avg_delay > _target_Qdelay){
         if (eventlist().now() - _last_dec_time > _base_rtt){
             _cwnd *= max(1-_gamma*(avg_delay-_target_Qdelay)/avg_delay, 0.5);/*_max_md_jump instead of 1*/
             _last_dec_time = eventlist().now();
@@ -1440,12 +1440,18 @@ void UecSrc::updateCwndOnAck_NSCC(bool skip, simtime_picosec delay, mem_b newly_
         if (_flow.flow_id() == _debug_flowid || UecSrc::_debug) {
             cout << timeAsUs(eventlist().now()) <<" flowid " << _flow.flow_id()<< " " << _flow.str() << " proportional_increase _nscc_cwnd " << _cwnd << endl;
         }
-    } else if (skip && (_enable_ecn_mirror || delay >= _target_Qdelay)) { // if we're using ecn-mirror, a ecn is signal enough for full uplink queues   
-        multiplicative_decrease(newly_acked_bytes);
-        if (_flow.flow_id() == _debug_flowid || UecSrc::_debug) {
-            cout << timeAsUs(eventlist().now()) <<" flowid " << _flow.flow_id()<< " " << _flow.str() << " multiplicative_decrease _nscc_cwnd " << _cwnd << endl;
+    } else if (skip){
+        if(_enable_ecn_mirror){ // if we're using ecn-mirror, a ecn is signal enough for full uplink queues 
+            //mirror_decrease(avg_delay);
+            mirror_decrease_from_ecn();
         }
-    } else if (skip && delay < _target_Qdelay) {
+        else if(delay >= _target_Qdelay){ 
+            multiplicative_decrease(newly_acked_bytes);
+            if (_flow.flow_id() == _debug_flowid || UecSrc::_debug) {
+                cout << timeAsUs(eventlist().now()) <<" flowid " << _flow.flow_id()<< " " << _flow.str() << " multiplicative_decrease _nscc_cwnd " << _cwnd << endl;
+            }
+        }
+        //} else if (delay < _target_Qdelay) {
         // fair_decrease(can_decrease,newly_acked_bytes);
         // if (_flow.flow_id() == _debug_flowid || UecSrc::_debug) {
         //     cout << timeAsUs(eventlist().now()) <<" flowid " << _flow.flow_id()<< " " << _flow.str() << " fair_decrease _nscc_cwnd " << _cwnd
@@ -1454,6 +1460,7 @@ void UecSrc::updateCwndOnAck_NSCC(bool skip, simtime_picosec delay, mem_b newly_
         // }
         // FD is out.
         // NOOP, just switch path
+        //}
     }
 
     // if ( _received_bytes > _adjust_bytes_threshold || eventlist().now() - _last_adjust_time > _adjust_period_threshold ) {
@@ -1494,6 +1501,90 @@ void UecSrc::updateCwndOnNack_NSCC(bool skip, mem_b nacked_bytes) {
     _trigger_qa = true;
     if (_bytes_ignored >= _bytes_to_ignore)
         quick_adapt(true, get_avg_delay());    
+}
+
+// Gentler decrease function to avoid 
+void UecSrc::mirror_decrease(simtime_picosec delay) {
+    _increase = false;
+    _fi_count = 0;
+    
+    if (eventlist().now() - _last_dec_time <= _base_rtt)
+        return;
+
+    simtime_picosec avg_delay = get_avg_delay();
+    if (avg_delay == 0) return;
+
+    double ratio = (double)avg_delay / (double)_target_Qdelay;
+
+    // make adjustable later
+    // alpha_min: smallest decrease
+    // alpha_max: largest decrease
+    const double alpha_min = 0.05;
+    const double alpha_max = 0.20; //since the feedback loop is pretty short, we assume we don't need huge decreases for ecn-mirror
+
+    // scale: make decrease stronger as we approach/exceed target
+    double alpha = 0.50 * ratio;
+    if (alpha < alpha_min) alpha = alpha_min;
+    if (alpha > alpha_max) alpha = alpha_max;
+
+    _cwnd = (mem_b)((double)_cwnd * (1.0 - alpha));
+
+    _last_dec_time = eventlist().now();
+
+    if (_cwnd < _mtu) _cwnd = _mtu;
+    if (_cwnd > _maxwnd) _cwnd = _maxwnd;
+
+    // Optional debug
+    if (_flow.flow_id() == _debug_flowid || UecSrc::_debug) {
+        cout << timeAsUs(eventlist().now()) << " flowid " << _flow.flow_id()
+             << " mirror_decrease cwnd " << _cwnd
+             << " avg_delay " << timeAsUs(avg_delay)
+             << " target " << timeAsUs(_target_Qdelay)
+             << " alpha " << alpha
+             << endl;
+    }
+}
+
+void UecSrc::mirror_decrease_from_ecn() {
+    _increase = false;
+    _fi_count = 0;
+
+    if (eventlist().now() - _last_dec_time <= _base_rtt)
+        return;
+
+    // _exp_avg_ecn is an EWMA in [0,1]
+    double e = _exp_avg_ecn;
+    if (e < 0.0) e = 0.0;
+    if (e > 1.0) e = 1.0;
+ 
+    // - below e_lo: gentle response
+    // - above e_hi: max response
+    const double e_lo = 0.10;
+    const double e_hi = 0.40;
+
+    const double alpha_min = 0.05;
+    const double alpha_max = 0.20;
+
+    double x;
+    if (e <= e_lo) x = 0.0;
+    else if (e >= e_hi) x = 1.0;
+    else x = (e - e_lo) / (e_hi - e_lo);
+
+    double alpha = alpha_min + x * (alpha_max - alpha_min);
+
+    _cwnd = (mem_b)((double)_cwnd * (1.0 - alpha));
+    _last_dec_time = eventlist().now();
+
+    if (_cwnd < _mtu)  _cwnd = _mtu;
+    if (_cwnd > _maxwnd) _cwnd = _maxwnd;
+
+    if (_flow.flow_id() == _debug_flowid || UecSrc::_debug) {
+        cout << timeAsUs(eventlist().now()) << " flowid " << _flow.flow_id()
+             << " mirror_decrease_from_ecn cwnd " << _cwnd
+             << " exp_avg_ecn " << _exp_avg_ecn
+             << " alpha " << alpha
+             << endl;
+    }
 }
 
 void UecSrc::smartt_update_fast_increase_state(bool skip, simtime_picosec delay) {
